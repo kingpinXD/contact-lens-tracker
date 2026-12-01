@@ -71,21 +71,10 @@ fun LensScreen(viewModel: LensViewModel = viewModel()) {
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
-        val days = Eye.entries.associateWith { currentDay(latestFor(changes, it)) }
-        val shared = sharedDay(days.getValue(Eye.LEFT), days.getValue(Eye.RIGHT))
-        if (shared != null) {
-            DayNumber(shared)
-            Text("Both eyes", color = TextSecondary)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            Eye.entries.forEach { eye ->
-                EyeStatus(eye, days.getValue(eye), showDay = shared == null, Modifier.weight(1f))
-            }
-        }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             Eye.entries.forEach { eye ->
                 PillButton(
-                    text = "Log ${eye.label().lowercase()}",
+                    text = "Reset ${eye.label().lowercase()}",
                     onClick = {
                         viewModel.logChange(eye) {
                             Toast.makeText(context, "Already logged", Toast.LENGTH_SHORT).show()
@@ -95,6 +84,17 @@ fun LensScreen(viewModel: LensViewModel = viewModel()) {
                     contentColor = Color.Black,
                     modifier = Modifier.weight(1f)
                 )
+            }
+        }
+        val days = Eye.entries.associateWith { currentDay(latestFor(changes, it)) }
+        val shared = sharedDay(days.getValue(Eye.LEFT), days.getValue(Eye.RIGHT))
+        if (shared != null) {
+            DayNumber(shared)
+            Text("Both eyes", color = TextSecondary)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            Eye.entries.forEach { eye ->
+                EyeStatus(eye, days.getValue(eye), showDay = shared == null, Modifier.weight(1f))
             }
         }
         ChangeLog(changes, onLongPress = { pendingDelete = it }, modifier = Modifier.weight(1f))
