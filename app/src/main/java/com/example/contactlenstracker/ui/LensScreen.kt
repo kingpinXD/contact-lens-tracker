@@ -57,6 +57,12 @@ private val CHANGE_FORMAT = DateTimeFormatter.ofPattern("EEE d MMM, h:mm a", Loc
 internal fun formatChange(changedAt: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     CHANGE_FORMAT.format(Instant.ofEpochMilli(changedAt).atZone(zone))
 
+private val RESET_BUTTONS = listOf(
+    "Reset left" to listOf(Eye.LEFT),
+    "Reset both" to Eye.entries,
+    "Reset right" to listOf(Eye.RIGHT),
+)
+
 @Composable
 fun LensScreen(viewModel: LensViewModel = viewModel()) {
     val changes by viewModel.changes.collectAsState()
@@ -71,12 +77,12 @@ fun LensScreen(viewModel: LensViewModel = viewModel()) {
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            Eye.entries.forEach { eye ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            RESET_BUTTONS.forEach { (text, eyes) ->
                 PillButton(
-                    text = "Reset ${eye.label().lowercase()}",
+                    text = text,
                     onClick = {
-                        viewModel.logChange(eye) {
+                        viewModel.logChange(eyes) {
                             Toast.makeText(context, "Already logged", Toast.LENGTH_SHORT).show()
                         }
                     },

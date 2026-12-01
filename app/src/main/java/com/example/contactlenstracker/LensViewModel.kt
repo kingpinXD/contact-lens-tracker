@@ -23,9 +23,12 @@ class LensViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { EyeWidget().updateAll(app) }
     }
 
-    fun logChange(eye: Eye, onIgnored: () -> Unit) {
+    /** Logs a change for each eye at the same moment; [onIgnored] when every eye was a misclick. */
+    fun logChange(eyes: List<Eye>, onIgnored: () -> Unit) {
         viewModelScope.launch {
-            if (!repository.logChange(eye, System.currentTimeMillis())) onIgnored()
+            val now = System.currentTimeMillis()
+            val saved = eyes.map { repository.logChange(it, now) }
+            if (saved.none { it }) onIgnored()
         }
     }
 
