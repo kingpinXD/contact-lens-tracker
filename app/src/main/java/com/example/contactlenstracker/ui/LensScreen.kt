@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -140,7 +141,7 @@ private fun EyeStatus(eye: Eye, day: Int?, showDay: Boolean, modifier: Modifier 
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         if (showDay) DayNumber(day)
         Text(eye.label(), color = TextSecondary)
-        EyeImage(colourForDay(day), Modifier.fillMaxWidth().aspectRatio(2f))
+        EyeImage(colourForDay(day), Modifier.height(120.dp).aspectRatio(0.75f))
     }
 }
 
@@ -148,13 +149,13 @@ private fun EyeStatus(eye: Eye, day: Int?, showDay: Boolean, modifier: Modifier 
 private fun EyeImage(colour: Long, modifier: Modifier = Modifier) {
     Box(modifier) {
         Image(
-            painter = painterResource(R.drawable.eye_fill),
+            painter = painterResource(R.drawable.eye_ball),
             contentDescription = null,
             colorFilter = ColorFilter.tint(Color(colour)),
             modifier = Modifier.fillMaxSize()
         )
         Image(
-            painter = painterResource(R.drawable.eye_detail),
+            painter = painterResource(R.drawable.pupil_centre),
             contentDescription = null,
             modifier = Modifier.fillMaxSize()
         )
