@@ -85,4 +85,22 @@ class LensColoursTest {
     fun `no taps is grey`() {
         assertEquals(0xFF8E8E93, colourForDay(null))
     }
+
+    // --- sharedDay ---
+
+    @Test
+    fun `same day for both eyes gives one number`() {
+        assertEquals(12, sharedDay(12, 12))
+    }
+
+    @Test
+    fun `different days give no shared number`() {
+        assertNull(sharedDay(12, 3))
+    }
+
+    @Test
+    fun `an eye with no taps gives no shared number`() {
+        assertNull(sharedDay(null, null))
+        assertNull(sharedDay(0, null))
+    }
 }

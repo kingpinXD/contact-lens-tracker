@@ -48,3 +48,6 @@ private fun blend(from: Long, to: Long, t: Float): Long {
     }
     return 0xFF000000 or channel(16) or channel(8) or channel(0)
 }
+
+/** One day number for both eyes when both were last changed on the same day; null otherwise. */
+fun sharedDay(left: Int?, right: Int?): Int? = if (left != null && left == right) left else null

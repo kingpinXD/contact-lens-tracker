@@ -42,6 +42,7 @@ import com.example.contactlenstracker.data.LensChange
 import com.example.contactlenstracker.data.colourForDay
 import com.example.contactlenstracker.data.currentDay
 import com.example.contactlenstracker.data.latestFor
+import com.example.contactlenstracker.data.sharedDay
 import com.example.contactlenstracker.label
 import com.example.contactlenstracker.ui.theme.Hairline
 import com.example.contactlenstracker.ui.theme.TextSecondary
@@ -70,9 +71,15 @@ fun LensScreen(viewModel: LensViewModel = viewModel()) {
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
+        val days = Eye.entries.associateWith { currentDay(latestFor(changes, it)) }
+        val shared = sharedDay(days.getValue(Eye.LEFT), days.getValue(Eye.RIGHT))
+        if (shared != null) {
+            DayNumber(shared)
+            Text("Both eyes", color = TextSecondary)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             Eye.entries.forEach { eye ->
-                EyeStatus(eye, currentDay(latestFor(changes, eye)), Modifier.weight(1f))
+                EyeStatus(eye, days.getValue(eye), showDay = shared == null, Modifier.weight(1f))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
@@ -111,15 +118,21 @@ fun LensScreen(viewModel: LensViewModel = viewModel()) {
     }
 }
 
-/** Big day number (no upper limit), the eye's name, then the eye in that day's colour. */
+/** Big day number (no upper limit); "–" when nothing is logged. */
 @Composable
-private fun EyeStatus(eye: Eye, day: Int?, modifier: Modifier = Modifier) {
+private fun DayNumber(day: Int?) {
+    Text(
+        text = day?.toString() ?: "–",
+        style = MaterialTheme.typography.displayLarge,
+        color = Color.White
+    )
+}
+
+/** The eye's own day number (unless shared above), its name, then the eye in that day's colour. */
+@Composable
+private fun EyeStatus(eye: Eye, day: Int?, showDay: Boolean, modifier: Modifier = Modifier) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        Text(
-            text = day?.toString() ?: "–",
-            style = MaterialTheme.typography.displayLarge,
-            color = Color.White
-        )
+        if (showDay) DayNumber(day)
         Text(eye.label(), color = TextSecondary)
         EyeImage(colourForDay(day), Modifier.fillMaxWidth().aspectRatio(2f))
     }
