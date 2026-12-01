@@ -58,12 +58,6 @@ private val CHANGE_FORMAT = DateTimeFormatter.ofPattern("EEE d MMM, h:mm a", Loc
 internal fun formatChange(changedAt: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     CHANGE_FORMAT.format(Instant.ofEpochMilli(changedAt).atZone(zone))
 
-private val RESET_BUTTONS = listOf(
-    "Reset left" to listOf(Eye.LEFT),
-    "Reset both" to Eye.entries,
-    "Reset right" to listOf(Eye.RIGHT),
-)
-
 @Composable
 fun LensScreen(viewModel: LensViewModel = viewModel()) {
     val changes by viewModel.changes.collectAsState()
@@ -78,21 +72,6 @@ fun LensScreen(viewModel: LensViewModel = viewModel()) {
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            RESET_BUTTONS.forEach { (text, eyes) ->
-                PillButton(
-                    text = text,
-                    onClick = {
-                        viewModel.logChange(eyes) {
-                            Toast.makeText(context, "Already logged", Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                    color = Color.White,
-                    contentColor = Color.Black,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
         val days = Eye.entries.associateWith { currentDay(latestFor(changes, it)) }
         val shared = sharedDay(days.getValue(Eye.LEFT), days.getValue(Eye.RIGHT))
         if (shared != null) {
@@ -101,7 +80,17 @@ fun LensScreen(viewModel: LensViewModel = viewModel()) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             Eye.entries.forEach { eye ->
-                EyeStatus(eye, days.getValue(eye), showDay = shared == null, Modifier.weight(1f))
+                EyeStatus(
+                    eye,
+                    days.getValue(eye),
+                    showDay = shared == null,
+                    onTap = {
+                        viewModel.logChange(eye) {
+                            Toast.makeText(context, "Already logged", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
         ChangeLog(changes, onLongPress = { pendingDelete = it }, modifier = Modifier.weight(1f))
@@ -135,10 +124,13 @@ private fun DayNumber(day: Int?) {
     )
 }
 
-/** The eye's own day number (unless shared above), its name, then the eye in that day's colour. */
+/** The eye's own day number (unless shared above), its name, then the eye in that day's colour. Tap logs a change. */
 @Composable
-private fun EyeStatus(eye: Eye, day: Int?, showDay: Boolean, modifier: Modifier = Modifier) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+private fun EyeStatus(eye: Eye, day: Int?, showDay: Boolean, onTap: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.pressable(onClickLabel = "Log ${eye.label()} lens change", onClick = onTap)
+    ) {
         if (showDay) DayNumber(day)
         Text(eye.label(), color = TextSecondary)
         EyeImage(colourForDay(day), Modifier.height(120.dp).aspectRatio(0.75f))
