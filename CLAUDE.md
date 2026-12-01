@@ -2,7 +2,7 @@
 
 > ⛔ **Personal project.** Never post anything about this repo to Slack: no review requests, no DMs, no PR mentions. No reviewers are requested.
 
-An eye-shaped home-screen widget. Tap it when you change lenses; the eye goes from green (day 0) to dark red (day 30+). The app shows the log of taps; long-press a row to delete it.
+Two eye-shaped home-screen widget eyes (left and right) that go from green (day 0) to dark red (day 30+). Tapping the widget opens the app; tapping an eye in the app logs that lens change. Long-press a log row to delete it. User-facing docs: README.md.
 
 - **Package:** `com.example.contactlenstracker`
 - **Storage:** local only (Room). No Firebase, no network, no `INTERNET` permission.
