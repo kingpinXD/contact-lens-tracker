@@ -1,0 +1,22 @@
+# Build outputs
+build/
+app/build/
+
+# Gradle
+.gradle/
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# Signing keys, except this app's shared debug key (see CLAUDE.md)
+*.keystore
+*.jks
+!contact-lens-tracker.keystore
+
+# Claude context
+.claude/
+
+# OS files
+.DS_Store
