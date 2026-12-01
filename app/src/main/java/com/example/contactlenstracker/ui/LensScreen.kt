@@ -8,10 +8,12 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -35,9 +37,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.contactlenstracker.LensViewModel
 import com.example.contactlenstracker.R
+import com.example.contactlenstracker.data.Eye
 import com.example.contactlenstracker.data.LensChange
 import com.example.contactlenstracker.data.colourForDay
 import com.example.contactlenstracker.data.currentDay
+import com.example.contactlenstracker.data.latestFor
+import com.example.contactlenstracker.label
 import com.example.contactlenstracker.ui.theme.Hairline
 import com.example.contactlenstracker.ui.theme.TextSecondary
 import java.time.Instant
@@ -56,8 +61,6 @@ fun LensScreen(viewModel: LensViewModel = viewModel()) {
     val changes by viewModel.changes.collectAsState()
     val context = LocalContext.current
     var pendingDelete by remember { mutableStateOf<LensChange?>(null) }
-    val newest = changes.firstOrNull()
-    val day = currentDay(newest)
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -67,30 +70,26 @@ fun LensScreen(viewModel: LensViewModel = viewModel()) {
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
-        Text(
-            text = day?.toString() ?: "–",
-            style = MaterialTheme.typography.displayLarge,
-            color = Color.White
-        )
-        Text(
-            text = if (day == null) "No changes logged" else "days since last change",
-            color = TextSecondary
-        )
-        EyeImage(colourForDay(day), Modifier.fillMaxWidth(0.7f).aspectRatio(2f))
-        if (newest != null) {
-            Text("Changed ${formatChange(newest.changedAt)}", color = TextSecondary)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            Eye.entries.forEach { eye ->
+                EyeStatus(eye, currentDay(latestFor(changes, eye)), Modifier.weight(1f))
+            }
         }
-        PillButton(
-            text = "Log change",
-            onClick = {
-                viewModel.logChange {
-                    Toast.makeText(context, "Already logged", Toast.LENGTH_SHORT).show()
-                }
-            },
-            color = Color.White,
-            contentColor = Color.Black,
-            modifier = Modifier.fillMaxWidth()
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            Eye.entries.forEach { eye ->
+                PillButton(
+                    text = "Log ${eye.label().lowercase()}",
+                    onClick = {
+                        viewModel.logChange(eye) {
+                            Toast.makeText(context, "Already logged", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    color = Color.White,
+                    contentColor = Color.Black,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
         ChangeLog(changes, onLongPress = { pendingDelete = it }, modifier = Modifier.weight(1f))
     }
 
@@ -98,7 +97,7 @@ fun LensScreen(viewModel: LensViewModel = viewModel()) {
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text("Delete this entry?") },
-            text = { Text(formatChange(change.changedAt)) },
+            text = { Text("${change.eye.label()} eye, ${formatChange(change.changedAt)}") },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.delete(change)
@@ -109,6 +108,20 @@ fun LensScreen(viewModel: LensViewModel = viewModel()) {
                 TextButton(onClick = { pendingDelete = null }) { Text("Cancel") }
             }
         )
+    }
+}
+
+/** Big day number (no upper limit), the eye's name, then the eye in that day's colour. */
+@Composable
+private fun EyeStatus(eye: Eye, day: Int?, modifier: Modifier = Modifier) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+        Text(
+            text = day?.toString() ?: "–",
+            style = MaterialTheme.typography.displayLarge,
+            color = Color.White
+        )
+        Text(eye.label(), color = TextSecondary)
+        EyeImage(colourForDay(day), Modifier.fillMaxWidth().aspectRatio(2f))
     }
 }
 
@@ -138,14 +151,15 @@ private fun ChangeLog(
 ) {
     LazyColumn(modifier.fillMaxWidth()) {
         items(changes, key = { it.id }) { change ->
-            Text(
-                text = formatChange(change.changedAt),
-                color = Color.White,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .combinedClickable(onClick = {}, onLongClick = { onLongPress(change) })
                     .padding(vertical = 14.dp)
-            )
+            ) {
+                Text(change.eye.label(), color = TextSecondary, modifier = Modifier.width(56.dp))
+                Text(formatChange(change.changedAt), color = Color.White)
+            }
             HorizontalDivider(color = Hairline)
         }
     }

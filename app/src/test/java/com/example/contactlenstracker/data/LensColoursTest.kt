@@ -3,6 +3,7 @@ package com.example.contactlenstracker.data
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LensColoursTest {
@@ -37,6 +38,24 @@ class LensColoursTest {
     @Test
     fun `31 days later is day 31`() {
         assertEquals(31, dayNumber(millis("2026-10-30T10:00-04:00"), millis("2026-11-30T10:00-05:00"), toronto))
+    }
+
+    // --- latestFor ---
+
+    @Test
+    fun `latestFor skips a newer row of the other eye`() {
+        val changes = listOf(
+            LensChange(id = 3, changedAt = 3_000, eye = Eye.RIGHT),
+            LensChange(id = 2, changedAt = 2_000, eye = Eye.LEFT),
+            LensChange(id = 1, changedAt = 1_000, eye = Eye.LEFT),
+        )
+        assertEquals(2L, latestFor(changes, Eye.LEFT)?.id)
+        assertEquals(3L, latestFor(changes, Eye.RIGHT)?.id)
+    }
+
+    @Test
+    fun `latestFor is null when that eye has no rows`() {
+        assertNull(latestFor(listOf(LensChange(changedAt = 1_000, eye = Eye.RIGHT)), Eye.LEFT))
     }
 
     // --- colourForDay ---

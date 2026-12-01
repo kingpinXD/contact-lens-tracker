@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.contactlenstracker.data.Eye
 import com.example.contactlenstracker.data.LensChange
 import com.example.contactlenstracker.widget.EyeWidget
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,9 +23,9 @@ class LensViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { EyeWidget().updateAll(app) }
     }
 
-    fun logChange(onIgnored: () -> Unit) {
+    fun logChange(eye: Eye, onIgnored: () -> Unit) {
         viewModelScope.launch {
-            if (!repository.logChange(System.currentTimeMillis())) onIgnored()
+            if (!repository.logChange(eye, System.currentTimeMillis())) onIgnored()
         }
     }
 

@@ -10,11 +10,11 @@ class LensRepository(
 ) {
     val changes: Flow<List<LensChange>> = dao.observeAll()
 
-    /** Saves a change at [now]. Returns false, saving nothing, when the newest change is under a minute old. */
-    suspend fun logChange(now: Long): Boolean {
-        val newest = dao.latest()
+    /** Saves a change of [eye] at [now]. Returns false, saving nothing, when that eye's newest change is under a minute old. */
+    suspend fun logChange(eye: Eye, now: Long): Boolean {
+        val newest = dao.latest(eye)
         if (newest != null && now - newest.changedAt in 0 until MISCLICK_WINDOW_MS) return false
-        dao.insert(LensChange(changedAt = now))
+        dao.insert(LensChange(changedAt = now, eye = eye))
         refreshWidget()
         return true
     }

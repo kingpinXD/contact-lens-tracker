@@ -24,6 +24,9 @@ fun dayNumber(changedAt: Long, now: Long, zone: ZoneId): Int {
     return ChronoUnit.DAYS.between(changedOn, today).toInt().coerceAtLeast(0)
 }
 
+/** Newest change of [eye] in [changes], which are ordered newest first. */
+fun latestFor(changes: List<LensChange>, eye: Eye): LensChange? = changes.firstOrNull { it.eye == eye }
+
 /** Day number of [newest] as of right now, or null when nothing is logged. */
 fun currentDay(newest: LensChange?): Int? =
     newest?.let { dayNumber(it.changedAt, System.currentTimeMillis(), ZoneId.systemDefault()) }

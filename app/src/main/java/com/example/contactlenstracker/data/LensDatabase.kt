@@ -12,10 +12,13 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
 
+enum class Eye { LEFT, RIGHT }
+
 @Entity(tableName = "lens_changes")
 data class LensChange(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val changedAt: Long // epoch millis
+    val changedAt: Long, // epoch millis
+    val eye: Eye
 )
 
 @Dao
@@ -29,11 +32,8 @@ interface LensChangeDao {
     @Query("SELECT * FROM lens_changes ORDER BY changedAt DESC, id DESC")
     fun observeAll(): Flow<List<LensChange>>
 
-    @Query("SELECT * FROM lens_changes ORDER BY changedAt DESC, id DESC LIMIT 1")
-    fun observeLatest(): Flow<LensChange?>
-
-    @Query("SELECT * FROM lens_changes ORDER BY changedAt DESC, id DESC LIMIT 1")
-    suspend fun latest(): LensChange?
+    @Query("SELECT * FROM lens_changes WHERE eye = :eye ORDER BY changedAt DESC, id DESC LIMIT 1")
+    suspend fun latest(eye: Eye): LensChange?
 }
 
 @Database(entities = [LensChange::class], version = 1, exportSchema = false)
